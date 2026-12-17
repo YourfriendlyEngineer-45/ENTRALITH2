@@ -1,0 +1,26 @@
+{
+  "name": "entralith",
+  "displayName": "ENTRALITH",
+  "description": "Syntax highlighting for ENTRALITH",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "entralith",
+        "aliases": ["ENTRALITH"],
+        "extensions": [".entl"]
+      }
+    ],
+    "grammars": [
+      {
+        "language": "entralith",
+        "scopeName": "source.entl",
+        "path": "./entralith.tmLanguage.json"
+      }
+    ]
+  }
+}

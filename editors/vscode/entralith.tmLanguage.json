@@ -1,0 +1,30 @@
+{
+  "name": "ENTRALITH",
+  "scopeName": "source.entl",
+  "fileTypes": ["entl"],
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#keyword" },
+    { "include": "#number" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.number-sign.entl",
+      "match": "#.*$"
+    },
+    "string": {
+      "name": "string.quoted.double.entl",
+      "begin": "\"",
+      "end": "\""
+    },
+    "keyword": {
+      "name": "keyword.control.entl",
+      "match": "\\b(WORKFLOW|STEP|IF|ELSE|ON|STOP|TRANSFER|APPROVE|AWAIT_APPROVAL|NOTIFY|ESCALATE|RESERVE|ALLOCATE|CONTRACT|RECORD|COMPENSATE|REQUIRES_ROLE|TIMEOUT|AMOUNT|DESTINATION|IDEMPOTENCY_KEY)\\b"
+    },
+    "number": {
+      "name": "constant.numeric.entl",
+      "match": "\\b\\d+(\\.\\d+)?\\b"
+    }
+  }
+}
