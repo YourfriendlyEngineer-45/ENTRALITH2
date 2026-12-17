@@ -30,3 +30,4 @@ fix_*.sh
 *_public.sh
 organize.sh
 only_gitignore.sh
+_local/
