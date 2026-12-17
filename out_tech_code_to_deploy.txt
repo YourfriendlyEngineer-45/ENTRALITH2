@@ -1,0 +1,22 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running `target/debug/entralith run examples/gpl/technical/code_to_deploy.entl approved`
+parsed GPL: DOMAIN OPERATIONS with 0 functions, 4 main stmts
+check: ok
+compile: ok, 86 instructions, 52 constants
+audit file: examples/gpl/technical/code_to_deploy.entl.audit.log
+audit before: 0 events, 0 transfers
+gpl: domain=OPERATIONS
+outcome: completed
+value: Some(Str("DEPLOYED"))
+transfers this run: 0
+transfers in log: 0
+error: None
+audit (7 events):
+  [request] request_approval actor=system error=None inputs={"amount": Money(Money { minor: 0, currency: "USD" }), "idempotency_key": Str("TECH-DEPLOY-APPROVE"), "requires_role": Str("RELEASE_APPROVER"), "timeout": Str("24H")} outputs={"approval_id": Str("appr-request-TECH-DEPLOY-APPROVE"), "id": Str("appr-request-TECH-DEPLOY-APPROVE")}
+  [await] await_approval actor=system error=None inputs={"id": Str("appr-request-TECH-DEPLOY-APPROVE"), "idempotency_key": Str("TECH-DEPLOY-AWAIT"), "timeout": Str("24H")} outputs={"approval_id": Str("appr-request-TECH-DEPLOY-APPROVE"), "approver": Str("alice@finance"), "decision": Str("APPROVED"), "reason": Str("approved")}
+  [auth] auth actor=system error=None inputs={"idempotency_key": Str("TECH-DEPLOY-AUTH"), "token": Str("TOKEN-DEPLOY")} outputs={"allowed": Bool(true), "status": Str("ALLOWED")}
+  [rate_limit] rate_limit actor=system error=None inputs={"idempotency_key": Str("TECH-DEPLOY-RATE"), "key": Str("DEPLOY-PIPE"), "limit": Int(10), "window": Str("60S")} outputs={"allowed": Bool(true), "remaining": Int(9), "status": Str("ALLOWED")}
+  [call_external] call_external actor=system error=None inputs={"idempotency_key": Str("TECH-DEPLOY-EXT"), "method": Str("POST"), "timeout": Str("30S"), "url": Str("HTTPS://CI.EXAMPLE.COM/DEPLOY")} outputs={"body": Str("OK"), "code": Int(200), "method": Str("POST"), "status": Str("OK"), "url": Str("HTTPS://CI.EXAMPLE.COM/DEPLOY")}
+  [record] record actor=system error=None inputs={"amount": Money(Money { minor: 0, currency: "USD" }), "idempotency_key": Str("TECH-DEPLOY-RECORD"), "ledger": Str("DEPLOYS"), "period": Str("2026-12")} outputs={"status": Str("recorded")}
+  [notify] notify actor=system error=None inputs={"channel": Str("EMAIL"), "idempotency_key": Str("TECH-DEPLOY-NOTIFY"), "message": Str("DEPLOYED"), "to": Str("TEAM")} outputs={"status": Str("notified")}
+audit after: 7 events in file, run again for cached result (transfers this run should be 0)

@@ -1,0 +1,23 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running `target/debug/entralith run examples/gpl/technical/key_to_quota.entl approved`
+parsed GPL: DOMAIN GOVERNANCE with 0 functions, 5 main stmts
+check: ok
+compile: ok, 95 instructions, 58 constants
+audit file: examples/gpl/technical/key_to_quota.entl.audit.log
+audit before: 0 events, 0 transfers
+gpl: domain=GOVERNANCE
+outcome: completed
+value: Some(Str("QUOTA_OK"))
+transfers this run: 0
+transfers in log: 0
+error: None
+audit (8 events):
+  [public_endpoint] public_endpoint actor=system error=None inputs={"idempotency_key": Str("TECH-KEY-EP"), "method": Str("POST"), "path": Str("/V1")} outputs={"method": Str("POST"), "path": Str("/V1"), "status": Str("REGISTERED")}
+  [request] request_approval actor=system error=None inputs={"amount": Money(Money { minor: 0, currency: "USD" }), "idempotency_key": Str("TECH-KEY-APPROVE"), "requires_role": Str("GOVERNANCE_APPROVER"), "timeout": Str("24H")} outputs={"approval_id": Str("appr-request-TECH-KEY-APPROVE"), "id": Str("appr-request-TECH-KEY-APPROVE")}
+  [await] await_approval actor=system error=None inputs={"id": Str("appr-request-TECH-KEY-APPROVE"), "idempotency_key": Str("TECH-KEY-AWAIT"), "timeout": Str("24H")} outputs={"approval_id": Str("appr-request-TECH-KEY-APPROVE"), "approver": Str("alice@finance"), "decision": Str("APPROVED"), "reason": Str("approved")}
+  [auth] auth actor=system error=None inputs={"idempotency_key": Str("TECH-KEY-AUTH"), "token": Str("API-KEY-123")} outputs={"allowed": Bool(true), "status": Str("ALLOWED")}
+  [rate_limit] rate_limit actor=system error=None inputs={"idempotency_key": Str("TECH-KEY-RATE"), "key": Str("API-KEY-123"), "limit": Int(100), "window": Str("60S")} outputs={"allowed": Bool(true), "remaining": Int(99), "status": Str("ALLOWED")}
+  [call_external] call_external actor=system error=None inputs={"idempotency_key": Str("TECH-KEY-EXT"), "method": Str("POST"), "timeout": Str("5S"), "url": Str("HTTPS://QUOTA.EXAMPLE.COM/CHECK")} outputs={"body": Str("OK"), "code": Int(200), "method": Str("POST"), "status": Str("OK"), "url": Str("HTTPS://QUOTA.EXAMPLE.COM/CHECK")}
+  [record] record actor=system error=None inputs={"amount": Money(Money { minor: 0, currency: "USD" }), "idempotency_key": Str("TECH-KEY-RECORD"), "ledger": Str("API_USAGE"), "period": Str("2026-12")} outputs={"status": Str("recorded")}
+  [notify] notify actor=system error=None inputs={"channel": Str("EMAIL"), "idempotency_key": Str("TECH-KEY-NOTIFY"), "message": Str("QUOTA_OK"), "to": Str("API-OWNER")} outputs={"status": Str("notified")}
+audit after: 8 events in file, run again for cached result (transfers this run should be 0)

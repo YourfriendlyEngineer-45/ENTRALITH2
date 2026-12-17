@@ -1,0 +1,3 @@
+release_payment|REQUEST|1|system|1700000000|request_approval|k-demo-REQUEST|-|amount_minor=I:50000;currency=S:USD;idempotency_key=S:PAY-2026-001-RELEASE;requires_role=S:FINANCE_APPROVER;timeout_secs=I:172800|approval_id=S:appr-REQUEST-k-demo-REQUEST
+release_payment|DECISION|1|alice@finance|1700000000|await_approval|k-demo-DECISION|-||actor=S:alice@finance;decision=S:approved
+release_payment|TRANSFER|1|system|1700000000|transfer|k-demo-TRANSFER|-|amount_minor=I:50000;currency=S:USD;destination=S:VENDOR-123;idempotency_key=S:PAY-2026-001-TRANSFER|status=S:transferred

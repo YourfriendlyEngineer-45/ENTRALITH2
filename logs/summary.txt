@@ -1,0 +1,16 @@
+ENTRALITH run_all.sh summary
+Generated: 2026-12-16T15:21:35Z
+
+cargo test --workspace       exit=101 warnings=22 errors=28  logs/01_cargo_test_workspace.log
+lead_to_cash approved        exit=101 warnings=21 errors=20  logs/02_lead_to_cash_approved.log
+procure_to_pay approved      exit=101 warnings=21 errors=20  logs/03_procure_to_pay_approved.log
+plan_to_fulfill approved     exit=101 warnings=21 errors=20  logs/04_plan_to_fulfill_approved.log
+plan_to_fulfill fail-reserve exit=101 warnings=21 errors=20  logs/05_plan_to_fulfill_fail_reserve.log
+plan_to_fulfill rejected     exit=101 warnings=21 errors=20  logs/06_plan_to_fulfill_rejected.log
+gpl calc_tax                 exit=101 warnings=21 errors=20  logs/07_gpl_calc_tax.log
+gpl release_payment approved exit=101 warnings=21 errors=20  logs/08_gpl_release_payment_approved.log
+
+OVERALL: FAIL - at least one command exited non-zero, see its log above
+
+To see warnings in a log: grep -n warning logs/01_cargo_test_workspace.log
+To see errors in a log:   grep -n error logs/01_cargo_test_workspace.log

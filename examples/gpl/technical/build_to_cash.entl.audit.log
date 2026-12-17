@@ -1,0 +1,8 @@
+commercial|request|1|system|1700000000|request_approval|TECH-BUILD-APPROVE|-|amount=M:49900:USD;idempotency_key=S:TECH-BUILD-APPROVE;requires_role=S:COMMERCIAL_APPROVER;timeout=S:48H|approval_id=S:appr-request-TECH-BUILD-APPROVE;id=S:appr-request-TECH-BUILD-APPROVE
+commercial|await|1|system|1700000000|await_approval|TECH-BUILD-AWAIT|-|id=S:appr-request-TECH-BUILD-APPROVE;idempotency_key=S:TECH-BUILD-AWAIT;timeout=S:48H|approval_id=S:appr-request-TECH-BUILD-APPROVE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
+commercial|auth|1|system|1700000000|auth|TECH-BUILD-AUTH|-|idempotency_key=S:TECH-BUILD-AUTH;token=S:TOKEN-BUILD|allowed=B:1;status=S:ALLOWED
+commercial|rate_limit|1|system|1700000000|rate_limit|TECH-BUILD-RATE|-|idempotency_key=S:TECH-BUILD-RATE;key=S:BUILD-SELLER;limit=I:10;window=S:60S|allowed=B:1;remaining=I:9;status=S:ALLOWED
+commercial|call_external|1|system|1700000000|call_external|TECH-BUILD-EXT|-|idempotency_key=S:TECH-BUILD-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://MARKETPLACE.EXAMPLE.COM/LIST|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://MARKETPLACE.EXAMPLE.COM/LIST
+commercial|transfer|1|system|1700000000|transfer|TECH-BUILD-XFER|-|amount=M:49900:USD;destination=S:SELLER;idempotency_key=S:TECH-BUILD-XFER|status=S:transferred
+commercial|record|1|system|1700000000|record|TECH-BUILD-RECORD|-|amount=M:49900:USD;idempotency_key=S:TECH-BUILD-RECORD;ledger=S:SALES;period=S:2026-12|status=S:recorded
+commercial|notify|1|system|1700000000|notify|TECH-BUILD-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:TECH-BUILD-NOTIFY;message=S:SOLD;to=S:SELLER|status=S:notified

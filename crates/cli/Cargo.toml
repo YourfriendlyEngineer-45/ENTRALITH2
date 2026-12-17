@@ -1,0 +1,20 @@
+[package]
+name = "entralith-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "entralith"
+path = "src/main.rs"
+
+[dependencies]
+entralith-lexer = { path = "../lexer" }
+entralith-parser = { path = "../parser" }
+entralith-checker = { path = "../checker" }
+entralith-compiler = { path = "../compiler" }
+entralith-vm = { path = "../vm" }
+entralith-host = { path = "../host" }
+
+[lints]
+workspace = true

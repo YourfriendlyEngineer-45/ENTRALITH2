@@ -1,0 +1,11 @@
+REAL|auth|1|system|1|auth|K-AUTH|-|{"token": "TOKEN-123"}|{"status": "ALLOWED", "allowed": true}
+REAL|rate_limit|1|system|1|rate_limit|K-R1|-|{"key": "U1", "limit": 2}|{"status": "ALLOWED", "allowed": true, "remaining": 1}
+REAL|rate_limit|1|system|1|rate_limit|K-R2|-|{"key": "U1", "limit": 2}|{"status": "ALLOWED", "allowed": true, "remaining": 0}
+REAL|rate_limit|1|system|1|rate_limit|K-R3|-|{"key": "U1", "limit": 2}|{"status": "LIMITED", "allowed": false, "remaining": 0}
+REAL|call_external|1|system|1|call_external|K-EXT|-|{"url": "http://127.0.0.1:8765/charge", "method": "POST"}|{"status": "OK", "code": 200, "body": "OK", "url": "http://127.0.0.1:8765/charge", "method": "POST"}
+REAL|call_external|1|system|1|call_external|K-EXT|-|{"url": "http://127.0.0.1:8765/charge"}|{"status": "OK", "code": 200, "body": "OK", "url": "http://127.0.0.1:8765/charge", "method": "POST"}
+REAL|transfer|1|system|1|transfer|K-XFER|-|{"amt": 50000, "dest": "VENDOR-123"}|{"status": "transferred"}
+REAL|transfer|1|system|1|transfer|K-XFER|-|{"dest": "VENDOR-123"}|{"status": "transferred"}
+REAL|record|1|system|1|record|K-REC|-|{"ledger": "PAYABLES", "period": "2026-12", "amt": 50000}|{"status": "recorded"}
+REAL|notify|1|system|1|notify|K-NOT|-|{"to": "VENDOR-123", "msg": "PAYMENT_SENT"}|{"status": "notified"}
+REAL|compensate|1|system|1|compensate|K-XFER|-|{}|{"status": "compensated"}

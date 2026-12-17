@@ -1,0 +1,3 @@
+commercial|public_endpoint|1|system|1700000000|public_endpoint|WEB-001-EP|-|idempotency_key=S:WEB-001-EP;method=S:POST;path=S:/checkout|method=S:POST;path=S:/checkout;status=S:REGISTERED
+commercial|auth|1|system|1700000000|auth|WEB-001-AUTH|-|idempotency_key=S:WEB-001-AUTH;token=S:TOKEN-123|allowed=B:1;status=S:ALLOWED
+commercial|rate_limit|1|system|1700000000|rate_limit|WEB-001-RATE|-|idempotency_key=S:WEB-001-RATE;key=S:USER-123;limit=I:0;window=S:60S|allowed=B:0;remaining=I:0;status=S:LIMITED

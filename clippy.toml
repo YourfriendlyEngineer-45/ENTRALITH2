@@ -1,0 +1,11 @@
+msrv = "1.85.0"
+cognitive-complexity-threshold = 15
+too-many-arguments-threshold = 5
+too-many-lines-threshold = 300
+allow-unwrap-in-tests = true
+disallowed-methods = [
+  { path = "std::option::Option::unwrap", reason = "Use Result + ? with typed VmError. See AGENTS.md 3.1" },
+  { path = "std::option::Option::expect", reason = "Use Result + ? with typed VmError. See AGENTS.md 3.1" },
+  { path = "std::result::Result::unwrap", reason = "Use ? with typed VmError. See AGENTS.md 3.1" },
+  { path = "std::result::Result::expect", reason = "Use ? with typed VmError. See AGENTS.md 3.1" },
+]

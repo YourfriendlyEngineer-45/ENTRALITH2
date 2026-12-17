@@ -1,0 +1,471 @@
+#![forbid(unsafe_code)]
+#![deny(clippy::unwrap_used)]
+#![deny(clippy::expect_used)]
+#![deny(clippy::panic)]
+#![deny(clippy::todo)]
+#![deny(clippy::unimplemented)]
+
+//! Host boundary. VM does no IO. All effects go through here.
+
+pub mod approval;
+pub mod persistence;
+pub mod gpl;
+pub mod workflow;
+
+pub use approval::{ApprovalDecision, ApprovalDecisionKind, ApprovalId, ApprovalRequest};
+pub use workflow::{Workflow, WorkflowResult, WorkflowStep, WorkflowStepKind, release_payment_workflow, run_workflow};
+pub use gpl::{GplResult, run_gpl, run_gpl_persistent};
+pub use persistence::AuditLog;
+
+use entralith_vm::{value::Value, Error};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Capabilities granted for one run. No ambient authority.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Capabilities {
+  /// Can approve field.
+  pub can_approve: bool,
+  /// Can notify field.
+  pub can_notify: bool,
+  /// Can transfer field.
+  pub can_transfer: bool,
+  /// Can escalate field.
+  pub can_escalate: bool,
+  /// Can reserve field.
+  pub can_reserve: bool,
+  /// Can allocate field.
+  pub can_allocate: bool,
+  /// Can contract field.
+  pub can_contract: bool,
+  /// Can record field.
+  pub can_record: bool,
+}
+
+/// A request from VM to host.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HostRequest {
+  /// Effect field.
+  pub effect: String,
+  /// Idempotency key field.
+  pub idempotency_key: String,
+  /// Inputs field.
+  pub inputs: BTreeMap<String, Value>,
+}
+
+/// A response from host to VM.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HostResponse {
+  /// Outputs field.
+  pub outputs: BTreeMap<String, Value>,
+}
+
+/// Host trait. Implementations must be deterministic for same request + same key.
+///
+/// # Errors
+/// Implementations return `Error` with stable code on failure.
+pub trait Host: Send {
+  /// Call the host with a request.
+  ///
+  /// # Errors
+  /// Returns `Error` with stable code on failure.
+  fn call(&mut self, req: HostRequest) -> Result<HostResponse, Error>;
+  /// Host capabilities for this run.
+  fn capabilities(&self) -> Capabilities;
+}
+
+/// A fake host for tests and CLI demos. Deterministic. No real IO.
+/// - Approvals are seeded via `seed_decision`.
+/// - Transfers can be forced to fail via `set_fail_transfer(true)` to test compensation.
+/// - Idempotency: same key returns same result, no double transfer / approval.
+#[derive(Debug)]
+pub struct FakeHost {
+  calls: Vec<HostRequest>,
+  approvals_by_key: BTreeMap<String, ApprovalId>,
+  decisions_by_id: BTreeMap<String, ApprovalDecision>,
+  transfer_keys: BTreeSet<String>,
+  transfers: Vec<BTreeMap<String, Value>>,
+  compensations: Vec<String>,
+  notifications: Vec<BTreeMap<String, Value>>,
+  escalations: Vec<BTreeMap<String, Value>>,
+  reservations: Vec<BTreeMap<String, Value>>,
+  allocations: Vec<BTreeMap<String, Value>>,
+  contracts: Vec<BTreeMap<String, Value>>,
+  records: Vec<BTreeMap<String, Value>>,
+  fail_transfer: bool,
+  fail_reserve: bool,
+  fail_allocate: bool,
+  fail_contract: bool,
+  fail_record: bool,
+  fail_notify: bool,
+  clock_unix: u64,
+}
+
+impl Default for FakeHost {
+  fn default() -> Self {
+    Self::new()
+  }
+}
+
+impl FakeHost {
+  /// Create a new fake host.
+  #[must_use]
+  pub fn new() -> Self {
+    Self {
+      calls: Vec::new(),
+      approvals_by_key: BTreeMap::new(),
+      decisions_by_id: BTreeMap::new(),
+      transfer_keys: BTreeSet::new(),
+      transfers: Vec::new(),
+      compensations: Vec::new(),
+      notifications: Vec::new(),
+      escalations: Vec::new(),
+      reservations: Vec::new(),
+      allocations: Vec::new(),
+      contracts: Vec::new(),
+      records: Vec::new(),
+      fail_transfer: false,
+      fail_reserve: false,
+      fail_allocate: false,
+      fail_contract: false,
+      fail_record: false,
+      fail_notify: false,
+      clock_unix: 1_700_000_000,
+    }
+  }
+
+  /// Set clock for deterministic audit timestamps. Defaults to 1_700_000_000.
+  pub fn set_clock(&mut self, clock_unix: u64) {
+    self.clock_unix = clock_unix;
+  }
+
+  /// Current fake clock.
+  #[must_use]
+  pub const fn clock_unix(&self) -> u64 {
+    self.clock_unix
+  }
+
+  /// Seed a decision for an approval id. Used by tests and CLI to simulate a human.
+  pub fn seed_decision(&mut self, decision: ApprovalDecision) {
+    self.decisions_by_id.insert(decision.approval_id.0.clone(), decision);
+  }
+
+  /// Force transfer to fail, to test compensation path.
+  pub fn set_fail_transfer(&mut self, fail: bool) {
+    self.fail_transfer = fail;
+  }
+
+  /// Force reserve to fail.
+  pub fn set_fail_reserve(&mut self, fail: bool) {
+    self.fail_reserve = fail;
+  }
+
+  /// Force allocate to fail.
+  pub fn set_fail_allocate(&mut self, fail: bool) {
+    self.fail_allocate = fail;
+  }
+
+  /// Force contract to fail.
+  pub fn set_fail_contract(&mut self, fail: bool) {
+    self.fail_contract = fail;
+  }
+
+  /// Force record to fail.
+  pub fn set_fail_record(&mut self, fail: bool) {
+    self.fail_record = fail;
+  }
+
+  /// Force notify to fail (FakeHost normally never fails notify).
+  pub fn set_fail_notify(&mut self, fail: bool) {
+    self.fail_notify = fail;
+  }
+
+  /// All notifications recorded. For tests.
+  #[must_use]
+  pub fn notifications(&self) -> &[BTreeMap<String, Value>] {
+    &self.notifications
+  }
+
+  /// All escalations recorded. For tests.
+  #[must_use]
+  pub fn escalations(&self) -> &[BTreeMap<String, Value>] {
+    &self.escalations
+  }
+
+  /// All reservations recorded. For tests.
+  #[must_use]
+  pub fn reservations(&self) -> &[BTreeMap<String, Value>] {
+    &self.reservations
+  }
+
+  /// All allocations recorded. For tests.
+  #[must_use]
+  pub fn allocations(&self) -> &[BTreeMap<String, Value>] {
+    &self.allocations
+  }
+
+  /// All contracts recorded. For tests.
+  #[must_use]
+  pub fn contracts(&self) -> &[BTreeMap<String, Value>] {
+    &self.contracts
+  }
+
+  /// All records recorded. For tests.
+  #[must_use]
+  pub fn records(&self) -> &[BTreeMap<String, Value>] {
+    &self.records
+  }
+
+  /// Send a notification. Idempotent on key. Never fails unless fail_notify is set.
+  ///
+  /// # Errors
+  /// Returns `E_NOTIFY_FAILED` if fail_notify is set.
+  pub fn notify(&mut self, idempotency_key: &str, inputs: BTreeMap<String, Value>) -> Result<BTreeMap<String, Value>, Error> {
+    if self.fail_notify {
+      return Err(Error::new("E_NOTIFY_FAILED", "notify failed: simulated channel error"));
+    }
+    // Idempotent: if same key already notified, return already_notified
+    for n in &self.notifications {
+      if let Some(Value::Str(k)) = n.get("idempotency_key") {
+        if k == idempotency_key {
+          let mut out = BTreeMap::new();
+          out.insert("status".to_string(), Value::Str("already_notified".to_string()));
+          return Ok(out);
+        }
+      }
+    }
+    let mut stored = inputs.clone();
+    stored.insert("idempotency_key".to_string(), Value::Str(idempotency_key.to_string()));
+    self.notifications.push(stored);
+    self.calls.push(HostRequest { effect: "notify".to_string(), idempotency_key: idempotency_key.to_string(), inputs });
+    let mut out = BTreeMap::new();
+    out.insert("status".to_string(), Value::Str("notified".to_string()));
+    Ok(out)
+  }
+
+  /// Escalate to a higher role. Idempotent on key.
+  ///
+  /// # Errors
+  /// This fake never fails escalation.
+  pub fn escalate(&mut self, idempotency_key: &str, inputs: BTreeMap<String, Value>) -> Result<BTreeMap<String, Value>, Error> {
+    for e in &self.escalations {
+      if let Some(Value::Str(k)) = e.get("idempotency_key") {
+        if k == idempotency_key {
+          let mut out = BTreeMap::new();
+          out.insert("status".to_string(), Value::Str("already_escalated".to_string()));
+          return Ok(out);
+        }
+      }
+    }
+    let mut stored = inputs.clone();
+    stored.insert("idempotency_key".to_string(), Value::Str(idempotency_key.to_string()));
+    self.escalations.push(stored);
+    self.calls.push(HostRequest { effect: "escalate".to_string(), idempotency_key: idempotency_key.to_string(), inputs });
+    let mut out = BTreeMap::new();
+    out.insert("status".to_string(), Value::Str("escalated".to_string()));
+    Ok(out)
+  }
+
+  /// Reserve inventory / stock. Idempotent on key. Can be forced to fail.
+  ///
+  /// # Errors
+  /// Returns `E_RESERVE_FAILED` if fail_reserve is set.
+  pub fn reserve(&mut self, idempotency_key: &str, inputs: BTreeMap<String, Value>) -> Result<BTreeMap<String, Value>, Error> {
+    if self.fail_reserve {
+      return Err(Error::new("E_RESERVE_FAILED", "reserve failed: insufficient stock"));
+    }
+    for r in &self.reservations {
+      if let Some(Value::Str(k)) = r.get("idempotency_key") {
+        if k == idempotency_key {
+          let mut out = BTreeMap::new();
+          out.insert("status".to_string(), Value::Str("already_reserved".to_string()));
+          return Ok(out);
+        }
+      }
+    }
+    let mut stored = inputs.clone();
+    stored.insert("idempotency_key".to_string(), Value::Str(idempotency_key.to_string()));
+    self.reservations.push(stored);
+    self.calls.push(HostRequest { effect: "reserve".to_string(), idempotency_key: idempotency_key.to_string(), inputs });
+    let mut out = BTreeMap::new();
+    out.insert("status".to_string(), Value::Str("reserved".to_string()));
+    Ok(out)
+  }
+
+  /// Allocate budget / capacity. Idempotent on key. Can be forced to fail.
+  ///
+  /// # Errors
+  /// Returns `E_ALLOCATE_FAILED` if fail_allocate is set.
+  pub fn allocate(&mut self, idempotency_key: &str, inputs: BTreeMap<String, Value>) -> Result<BTreeMap<String, Value>, Error> {
+    if self.fail_allocate {
+      return Err(Error::new("E_ALLOCATE_FAILED", "allocate failed: budget exceeded"));
+    }
+    for a in &self.allocations {
+      if let Some(Value::Str(k)) = a.get("idempotency_key") {
+        if k == idempotency_key {
+          let mut out = BTreeMap::new();
+          out.insert("status".to_string(), Value::Str("already_allocated".to_string()));
+          return Ok(out);
+        }
+      }
+    }
+    let mut stored = inputs.clone();
+    stored.insert("idempotency_key".to_string(), Value::Str(idempotency_key.to_string()));
+    self.allocations.push(stored);
+    self.calls.push(HostRequest { effect: "allocate".to_string(), idempotency_key: idempotency_key.to_string(), inputs });
+    let mut out = BTreeMap::new();
+    out.insert("status".to_string(), Value::Str("allocated".to_string()));
+    Ok(out)
+  }
+
+  /// Create a contract. Idempotent on key. Can be forced to fail.
+  ///
+  /// # Errors
+  /// Returns `E_CONTRACT_FAILED` if fail_contract is set.
+  pub fn create_contract(&mut self, idempotency_key: &str, inputs: BTreeMap<String, Value>) -> Result<BTreeMap<String, Value>, Error> {
+    if self.fail_contract {
+      return Err(Error::new("E_CONTRACT_FAILED", "contract failed: invalid terms"));
+    }
+    for c in &self.contracts {
+      if let Some(Value::Str(k)) = c.get("idempotency_key") {
+        if k == idempotency_key {
+          let mut out = BTreeMap::new();
+          out.insert("status".to_string(), Value::Str("already_contracted".to_string()));
+          return Ok(out);
+        }
+      }
+    }
+    let mut stored = inputs.clone();
+    stored.insert("idempotency_key".to_string(), Value::Str(idempotency_key.to_string()));
+    self.contracts.push(stored);
+    self.calls.push(HostRequest { effect: "contract".to_string(), idempotency_key: idempotency_key.to_string(), inputs });
+    let mut out = BTreeMap::new();
+    out.insert("status".to_string(), Value::Str("contracted".to_string()));
+    Ok(out)
+  }
+
+  /// Record a ledger entry. Idempotent on key. Can be forced to fail.
+  ///
+  /// # Errors
+  /// Returns `E_RECORD_FAILED` if fail_record is set.
+  pub fn record(&mut self, idempotency_key: &str, inputs: BTreeMap<String, Value>) -> Result<BTreeMap<String, Value>, Error> {
+    if self.fail_record {
+      return Err(Error::new("E_RECORD_FAILED", "record failed: ledger closed"));
+    }
+    for r in &self.records {
+      if let Some(Value::Str(k)) = r.get("idempotency_key") {
+        if k == idempotency_key {
+          let mut out = BTreeMap::new();
+          out.insert("status".to_string(), Value::Str("already_recorded".to_string()));
+          return Ok(out);
+        }
+      }
+    }
+    let mut stored = inputs.clone();
+    stored.insert("idempotency_key".to_string(), Value::Str(idempotency_key.to_string()));
+    self.records.push(stored);
+    self.calls.push(HostRequest { effect: "record".to_string(), idempotency_key: idempotency_key.to_string(), inputs });
+    let mut out = BTreeMap::new();
+    out.insert("status".to_string(), Value::Str("recorded".to_string()));
+    Ok(out)
+  }
+
+  /// Number of generic Host::call calls. For tests.
+  #[must_use]
+  pub fn call_count(&self) -> usize {
+    self.calls.len()
+  }
+
+  /// All transfers recorded. For tests.
+  #[must_use]
+  pub fn transfers(&self) -> &[BTreeMap<String, Value>] {
+    &self.transfers
+  }
+
+  /// All compensations run. For tests.
+  #[must_use]
+  pub fn compensations(&self) -> &[String] {
+    &self.compensations
+  }
+
+  /// Request an approval. Idempotent on idempotency_key.
+  ///
+  /// # Errors
+  /// Returns `E_MISSING_ROLE` if requires_role is empty.
+  pub fn request_approval(&mut self, req: ApprovalRequest) -> Result<ApprovalId, Error> {
+    if req.requires_role.is_empty() {
+      return Err(Error::new("E_MISSING_ROLE", "requires_role must not be empty"));
+    }
+    if let Some(existing) = self.approvals_by_key.get(&req.idempotency_key) {
+      return Ok(existing.clone());
+    }
+    // Deterministic id: approval-<step>-<key suffix>
+    let id = ApprovalId(format!("appr-{}-{}", req.step_id, req.idempotency_key));
+    self.approvals_by_key.insert(req.idempotency_key.clone(), id.clone());
+    let mut inputs = BTreeMap::new();
+    inputs.insert("step_id".to_string(), Value::Str(req.step_id.clone()));
+    inputs.insert("requires_role".to_string(), Value::Str(req.requires_role.clone()));
+    self.calls.push(HostRequest { effect: "request_approval".to_string(), idempotency_key: req.idempotency_key.clone(), inputs });
+    Ok(id)
+  }
+
+  /// Await a decision for an approval id.
+  ///
+  /// # Errors
+  /// Returns `E_NO_DECISION` if no decision was seeded for this id.
+  pub fn await_approval(&mut self, id: &ApprovalId) -> Result<ApprovalDecision, Error> {
+    // Record call for audit / call_count
+    let mut inputs = BTreeMap::new();
+    inputs.insert("approval_id".to_string(), Value::Str(id.0.clone()));
+    self.calls.push(HostRequest { effect: "await_approval".to_string(), idempotency_key: id.0.clone(), inputs });
+    match self.decisions_by_id.get(&id.0) {
+      Some(d) => Ok(d.clone()),
+      None => Err(Error::new("E_NO_DECISION", format!("no decision seeded for {}", id.0))),
+    }
+  }
+
+  /// Perform a transfer. Idempotent on key. Can be forced to fail.
+  ///
+  /// # Errors
+  /// Returns `E_TRANSFER_FAILED` if fail_transfer is set, or if amount is missing.
+  pub fn transfer(&mut self, idempotency_key: &str, inputs: BTreeMap<String, Value>) -> Result<BTreeMap<String, Value>, Error> {
+    if self.transfer_keys.contains(idempotency_key) {
+      // Idempotent retry: return same outputs, do not double-record
+      let mut out = BTreeMap::new();
+      out.insert("status".to_string(), Value::Str("already_transferred".to_string()));
+      return Ok(out);
+    }
+    if self.fail_transfer {
+      return Err(Error::new("E_TRANSFER_FAILED", "transfer failed: simulated bank error"));
+    }
+    self.transfer_keys.insert(idempotency_key.to_string());
+    self.transfers.push(inputs.clone());
+    self.calls.push(HostRequest { effect: "transfer".to_string(), idempotency_key: idempotency_key.to_string(), inputs });
+    let mut out = BTreeMap::new();
+    out.insert("status".to_string(), Value::Str("transferred".to_string()));
+    Ok(out)
+  }
+
+  /// Run a compensation. Records it. Always succeeds in FakeHost.
+  ///
+  /// # Errors
+  /// This fake never fails compensation. Real host must return typed error on failure.
+  pub fn compensate(&mut self, name: &str, idempotency_key: &str) -> Result<(), Error> {
+    if !self.compensations.contains(&name.to_string()) {
+      self.compensations.push(name.to_string());
+    }
+    let mut inputs = BTreeMap::new();
+    inputs.insert("compensation".to_string(), Value::Str(name.to_string()));
+    self.calls.push(HostRequest { effect: "compensate".to_string(), idempotency_key: idempotency_key.to_string(), inputs });
+    Ok(())
+  }
+}
+
+impl Host for FakeHost {
+  fn call(&mut self, req: HostRequest) -> Result<HostResponse, Error> {
+    self.calls.push(req);
+    Ok(HostResponse { outputs: BTreeMap::new() })
+  }
+  fn capabilities(&self) -> Capabilities {
+    Capabilities { can_approve: true, can_notify: true, can_transfer: true, can_escalate: true, can_reserve: true, can_allocate: true, can_contract: true, can_record: true }
+  }
+}

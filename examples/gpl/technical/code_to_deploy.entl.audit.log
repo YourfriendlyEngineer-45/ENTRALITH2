@@ -1,0 +1,7 @@
+operations|request|1|system|1700000000|request_approval|TECH-DEPLOY-APPROVE|-|amount=M:0:USD;idempotency_key=S:TECH-DEPLOY-APPROVE;requires_role=S:RELEASE_APPROVER;timeout=S:24H|approval_id=S:appr-request-TECH-DEPLOY-APPROVE;id=S:appr-request-TECH-DEPLOY-APPROVE
+operations|await|1|system|1700000000|await_approval|TECH-DEPLOY-AWAIT|-|id=S:appr-request-TECH-DEPLOY-APPROVE;idempotency_key=S:TECH-DEPLOY-AWAIT;timeout=S:24H|approval_id=S:appr-request-TECH-DEPLOY-APPROVE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
+operations|auth|1|system|1700000000|auth|TECH-DEPLOY-AUTH|-|idempotency_key=S:TECH-DEPLOY-AUTH;token=S:TOKEN-DEPLOY|allowed=B:1;status=S:ALLOWED
+operations|rate_limit|1|system|1700000000|rate_limit|TECH-DEPLOY-RATE|-|idempotency_key=S:TECH-DEPLOY-RATE;key=S:DEPLOY-PIPE;limit=I:10;window=S:60S|allowed=B:1;remaining=I:9;status=S:ALLOWED
+operations|call_external|1|system|1700000000|call_external|TECH-DEPLOY-EXT|-|idempotency_key=S:TECH-DEPLOY-EXT;method=S:POST;timeout=S:30S;url=S:HTTPS\://CI.EXAMPLE.COM/DEPLOY|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://CI.EXAMPLE.COM/DEPLOY
+operations|record|1|system|1700000000|record|TECH-DEPLOY-RECORD|-|amount=M:0:USD;idempotency_key=S:TECH-DEPLOY-RECORD;ledger=S:DEPLOYS;period=S:2026-12|status=S:recorded
+operations|notify|1|system|1700000000|notify|TECH-DEPLOY-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:TECH-DEPLOY-NOTIFY;message=S:DEPLOYED;to=S:TEAM|status=S:notified

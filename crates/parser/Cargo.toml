@@ -1,0 +1,12 @@
+[package]
+name = "entralith-parser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+entralith-ast = { path = "../ast" }
+entralith-lexer = { path = "../lexer" }
+
+[lints]
+workspace = true

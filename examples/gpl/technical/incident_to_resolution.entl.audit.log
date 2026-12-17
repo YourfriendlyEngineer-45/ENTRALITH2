@@ -1,0 +1,7 @@
+operations|request|1|system|1700000000|request_approval|TECH-INC-APPROVE|-|amount=M:0:USD;idempotency_key=S:TECH-INC-APPROVE;requires_role=S:INCIDENT_COMMANDER;timeout=S:1H|approval_id=S:appr-request-TECH-INC-APPROVE;id=S:appr-request-TECH-INC-APPROVE
+operations|await|1|system|1700000000|await_approval|TECH-INC-AWAIT|-|id=S:appr-request-TECH-INC-APPROVE;idempotency_key=S:TECH-INC-AWAIT;timeout=S:1H|approval_id=S:appr-request-TECH-INC-APPROVE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
+operations|escalate|1|system|1700000000|escalate|TECH-INC-ESCALATE|-|idempotency_key=S:TECH-INC-ESCALATE;reason=S:P1_INCIDENT;to=S:ONCALL|status=S:escalated
+operations|auth|1|system|1700000000|auth|TECH-INC-AUTH|-|idempotency_key=S:TECH-INC-AUTH;token=S:TOKEN-INCIDENT|allowed=B:1;status=S:ALLOWED
+operations|call_external|1|system|1700000000|call_external|TECH-INC-EXT|-|idempotency_key=S:TECH-INC-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://PAGER.EXAMPLE.COM/PAGE|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://PAGER.EXAMPLE.COM/PAGE
+operations|record|1|system|1700000000|record|TECH-INC-RECORD|-|amount=M:0:USD;idempotency_key=S:TECH-INC-RECORD;ledger=S:INCIDENTS;period=S:2026-12|status=S:recorded
+operations|notify|1|system|1700000000|notify|TECH-INC-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:TECH-INC-NOTIFY;message=S:INCIDENT_RESOLVED;to=S:TEAM|status=S:notified

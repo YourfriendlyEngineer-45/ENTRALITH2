@@ -1,0 +1,8 @@
+finance|request|1|system|1700000000|request_approval|ORDER-CASH-APPROVE|-|amount=M:250000:USD;idempotency_key=S:ORDER-CASH-APPROVE;requires_role=S:FINANCE_APPROVER;timeout=S:48H|approval_id=S:appr-request-ORDER-CASH-APPROVE;id=S:appr-request-ORDER-CASH-APPROVE
+finance|await|1|system|1700000000|await_approval|ORDER-CASH-AWAIT|-|id=S:appr-request-ORDER-CASH-APPROVE;idempotency_key=S:ORDER-CASH-AWAIT;timeout=S:48H|approval_id=S:appr-request-ORDER-CASH-APPROVE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
+finance|auth|1|system|1700000000|auth|ORDER-CASH-AUTH|-|idempotency_key=S:ORDER-CASH-AUTH;token=S:TOKEN-123|allowed=B:1;status=S:ALLOWED
+finance|rate_limit|1|system|1700000000|rate_limit|ORDER-CASH-RATE|-|idempotency_key=S:ORDER-CASH-RATE;key=S:USER-123;limit=I:10;window=S:60S|allowed=B:1;remaining=I:9;status=S:ALLOWED
+finance|call_external|1|system|1700000000|call_external|ORDER-CASH-EXT|-|idempotency_key=S:ORDER-CASH-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://ORDER.EXAMPLE.COM/ORDER|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://ORDER.EXAMPLE.COM/ORDER
+finance|transfer|1|system|1700000000|transfer|ORDER-CASH-XFER|-|amount=M:250000:USD;destination=S:CUSTOMER-456;idempotency_key=S:ORDER-CASH-XFER|status=S:transferred
+finance|record|1|system|1700000000|record|ORDER-CASH-RECORD|-|amount=M:250000:USD;idempotency_key=S:ORDER-CASH-RECORD;ledger=S:REVENUE;period=S:2026-12|status=S:recorded
+finance|notify|1|system|1700000000|notify|ORDER-CASH-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:ORDER-CASH-NOTIFY;message=S:ORDER_CONFIRMED;to=S:CUSTOMER-456|status=S:notified

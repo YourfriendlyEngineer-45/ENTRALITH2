@@ -1,0 +1,59 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/lexer",
+  "crates/ast",
+  "crates/parser",
+  "crates/checker",
+  "crates/vm",
+  "crates/compiler",
+  "crates/host",
+  "crates/stdlib",
+  "crates/cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+authors = ["Entralith Language Team"]
+description = "Deterministic Rust VM for an Entralith"
+repository = "https://example.com/entralith-lang"
+rust-version = "1.85.0"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unreachable_pub = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+cargo = { level = "deny", priority = -1 }
+nursery = { level = "warn", priority = -1 }
+unwrap_used = { level = "deny", priority = 1 }
+expect_used = { level = "deny", priority = 1 }
+panic = { level = "deny", priority = 1 }
+todo = { level = "deny", priority = 1 }
+unimplemented = { level = "deny", priority = 1 }
+unreachable = { level = "deny", priority = 1 }
+panic_in_result_fn = { level = "deny", priority = 1 }
+missing_errors_doc = { level = "deny", priority = 1 }
+missing_panics_doc = { level = "deny", priority = 1 }
+missing_const_for_fn = { level = "deny", priority = 1 }
+must_use_candidate = { level = "deny", priority = 1 }
+redundant_clone = { level = "deny", priority = 1 }
+cognitive_complexity = { level = "deny", priority = 1 }
+too_many_arguments = { level = "deny", priority = 1 }
+large_enum_variant = { level = "deny", priority = 1 }
+wildcard_imports = { level = "deny", priority = 1 }
+implicit_hasher = { level = "deny", priority = 1 }
+
+[profile.dev]
+debug = true
+
+[profile.release]
+debug = false
+lto = true
+codegen-units = 1
+panic = "abort"

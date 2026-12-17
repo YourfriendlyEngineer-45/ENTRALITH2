@@ -1,0 +1,22 @@
+# GPL pure example: FUNCTION + LOOP + IF. No effects, no host.
+# DOMAIN FINANCE, ALL CAPS. Money is never float: 500.00 USD is Money.
+DOMAIN FINANCE:
+  FUNCTION CALC_TAX(AMOUNT):
+    RETURN AMOUNT * 10 / 100
+  END
+  FUNCTION SUM_TO(N):
+    LET TOTAL = 0
+    LET I = 1
+    LOOP I <= N:
+      TOTAL = TOTAL + I
+      I = I + 1
+    END
+    RETURN TOTAL
+  END
+  LET TAX = CALC_TAX(50000)
+  LET SUM = SUM_TO(10)
+  IF TAX == 5000 AND SUM == 55:
+    RETURN TAX + SUM
+  ELSE:
+    RETURN 0
+  END

@@ -1,0 +1,21 @@
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running `target/debug/entralith run examples/gpl/enterprise_checkout.entl fail-external`
+parsed GPL: DOMAIN FINANCE with 0 functions, 4 main stmts
+check: ok
+compile: ok, 112 instructions, 61 constants
+audit file: examples/gpl/enterprise_checkout.entl.audit.log
+audit before: 0 events, 0 transfers
+gpl: domain=FINANCE
+outcome: failed
+value: None
+transfers this run: 0
+transfers in log: 0
+error: Some("E_EXTERNAL_FAILED")
+audit (5 events):
+  [request] request_approval actor=system error=None inputs={"amount": Money(Money { minor: 50000, currency: "USD" }), "idempotency_key": Str("ENT-001-APPROVE"), "requires_role": Str("FINANCE_APPROVER"), "timeout": Str("48H")} outputs={"approval_id": Str("appr-request-ENT-001-APPROVE"), "id": Str("appr-request-ENT-001-APPROVE")}
+  [await] await_approval actor=system error=None inputs={"id": Str("appr-request-ENT-001-APPROVE"), "idempotency_key": Str("ENT-001-AWAIT"), "timeout": Str("48H")} outputs={"approval_id": Str("appr-request-ENT-001-APPROVE"), "approver": Str("alice@finance"), "decision": Str("APPROVED"), "reason": Str("approved")}
+  [auth] auth actor=system error=None inputs={"idempotency_key": Str("ENT-001-AUTH"), "token": Str("TOKEN-123")} outputs={"allowed": Bool(true), "status": Str("ALLOWED")}
+  [rate_limit] rate_limit actor=system error=None inputs={"idempotency_key": Str("ENT-001-RATE"), "key": Str("USER-123"), "limit": Int(10), "window": Str("60S")} outputs={"allowed": Bool(true), "remaining": Int(9), "status": Str("ALLOWED")}
+  [call_external] call_external actor=system error=Some("E_EXTERNAL_FAILED") inputs={"idempotency_key": Str("ENT-001-EXT"), "method": Str("POST"), "timeout": Str("5S"), "url": Str("HTTPS://PAYMENTS.EXAMPLE.COM/CHARGE")} outputs={}
+audit after: 5 events in file, run again for cached result (transfers this run should be 0)
+error: gpl run failed: Some("E_EXTERNAL_FAILED")

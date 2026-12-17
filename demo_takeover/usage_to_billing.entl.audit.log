@@ -1,0 +1,8 @@
+finance|request|1|system|1700000000|request_approval|TECH-USAGE-APPROVE|-|amount=M:250000:USD;idempotency_key=S:TECH-USAGE-APPROVE;requires_role=S:FINANCE_APPROVER;timeout=S:48H|approval_id=S:appr-request-TECH-USAGE-APPROVE;id=S:appr-request-TECH-USAGE-APPROVE
+finance|await|1|system|1700000000|await_approval|TECH-USAGE-AWAIT|-|id=S:appr-request-TECH-USAGE-APPROVE;idempotency_key=S:TECH-USAGE-AWAIT;timeout=S:48H|approval_id=S:appr-request-TECH-USAGE-APPROVE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
+finance|auth|1|system|1700000000|auth|TECH-USAGE-AUTH|-|idempotency_key=S:TECH-USAGE-AUTH;token=S:TOKEN-123|allowed=B:1;status=S:ALLOWED
+finance|rate_limit|1|system|1700000000|rate_limit|TECH-USAGE-RATE|-|idempotency_key=S:TECH-USAGE-RATE;key=S:USER-123;limit=I:10;window=S:60S|allowed=B:1;remaining=I:9;status=S:ALLOWED
+finance|call_external|1|system|1700000000|call_external|TECH-USAGE-EXT|-|idempotency_key=S:TECH-USAGE-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://BILLING.EXAMPLE.COM/INVOICE|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://BILLING.EXAMPLE.COM/INVOICE
+finance|transfer|1|system|1700000000|transfer|TECH-USAGE-XFER|-|amount=M:250000:USD;destination=S:CUSTOMER-123;idempotency_key=S:TECH-USAGE-XFER|status=S:transferred
+finance|record|1|system|1700000000|record|TECH-USAGE-RECORD|-|amount=M:250000:USD;idempotency_key=S:TECH-USAGE-RECORD;ledger=S:REVENUE;period=S:2026-12|status=S:recorded
+finance|notify|1|system|1700000000|notify|TECH-USAGE-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:TECH-USAGE-NOTIFY;message=S:INVOICE_SENT;to=S:CUSTOMER-123|status=S:notified

@@ -1,0 +1,12 @@
+[package]
+name = "entralith-stdlib"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+entralith-vm = { path = "../vm" }
+entralith-host = { path = "../host" }
+
+[lints]
+workspace = true

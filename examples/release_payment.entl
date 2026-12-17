@@ -1,0 +1,17 @@
+# RELEASE_PAYMENT.ENTL - DSL EXAMPLE, V1, ALL CAPS SYNTAX
+# SYNTAX IS ALL CAPS. Lowercase keywords are rejected by the lexer.
+# Run: CARGO RUN -P ENTRALITH-CLI -- RUN-FILE EXAMPLES/RELEASE_PAYMENT.ENTL APPROVED
+# Actual commands (shell is case-sensitive, syntax inside file is ALL CAPS):
+#   cargo run -p entralith-cli -- run-file examples/release_payment.entl approved
+#   cargo run -p entralith-cli -- run-file examples/release_payment.entl rejected
+#   cargo run -p entralith-cli -- run-file examples/release_payment.entl fail-transfer
+
+WORKFLOW RELEASE_PAYMENT V1:
+  STEP REQUEST = APPROVE(REQUIRES_ROLE = "FINANCE_APPROVER", TIMEOUT = "48H", AMOUNT = 500.00 USD, IDEMPOTENCY_KEY = "PAY-2026-001-RELEASE")
+  STEP DECISION = AWAIT_APPROVAL(ID = REQUEST.ID, TIMEOUT = "48H")
+  IF DECISION == "APPROVED":
+    STEP TRANSFER = TRANSFER(AMOUNT = 500.00 USD, DESTINATION = "VENDOR-123", IDEMPOTENCY_KEY = "PAY-2026-001-TRANSFER")
+  ELSE:
+    STOP(OUTCOME = "REJECTED")
+  ON TRANSFER FAILED:
+    COMPENSATE RELEASE_HOLD
