@@ -1,0 +1,7 @@
+syntax "entralith" "\.entl$"
+comment "#"
+
+color brightblue "\b(WORKFLOW|STEP|IF|ELSE|ON|STOP|TRANSFER|APPROVE|AWAIT_APPROVAL|NOTIFY|ESCALATE|RESERVE|ALLOCATE|CONTRACT|RECORD|COMPENSATE|REQUIRES_ROLE|TIMEOUT|AMOUNT|DESTINATION|IDEMPOTENCY_KEY)\b"
+color brightyellow "\"[^\"]*\""
+color brightgreen "#.*"
+color brightmagenta "\b[0-9]+(\.[0-9]+)?\b"
