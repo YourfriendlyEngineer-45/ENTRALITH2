@@ -1,6 +1,0 @@
-commercial|public_endpoint|1|system|1700000000|public_endpoint|WEB-001-EP|-|idempotency_key=S:WEB-001-EP;method=S:POST;path=S:/checkout|method=S:POST;path=S:/checkout;status=S:REGISTERED
-commercial|auth|1|system|1700000000|auth|WEB-001-AUTH|-|idempotency_key=S:WEB-001-AUTH;token=S:TOKEN-123|allowed=B:1;status=S:ALLOWED
-commercial|rate_limit|1|system|1700000000|rate_limit|WEB-001-RATE|-|idempotency_key=S:WEB-001-RATE;key=S:USER-123;limit=I:10;window=S:60S|allowed=B:1;remaining=I:9;status=S:ALLOWED
-commercial|call_external|1|system|1700000000|call_external|WEB-001-EXT|E_EXTERNAL_FAILED|idempotency_key=S:WEB-001-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://PAYMENTS.EXAMPLE.COM/CHARGE|
-commercial|call_external|1|system|1700000000|call_external|WEB-001-EXT|-|idempotency_key=S:WEB-001-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://PAYMENTS.EXAMPLE.COM/CHARGE|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://PAYMENTS.EXAMPLE.COM/CHARGE
-commercial|transfer|1|system|1700000000|transfer|WEB-001-XFER|-|amount=M:10000:USD;destination=S:VENDOR-123;idempotency_key=S:WEB-001-XFER|status=S:transferred

@@ -1,4 +1,0 @@
-finance|request|1|system|1700000000|request_approval|PAY-2026-001-RELEASE|-|amount=M:50000:USD;idempotency_key=S:PAY-2026-001-RELEASE;requires_role=S:FINANCE_APPROVER;timeout=S:48H|approval_id=S:appr-request-PAY-2026-001-RELEASE;id=S:appr-request-PAY-2026-001-RELEASE
-finance|await|1|system|1700000000|await_approval|PAY-2026-001-AWAIT|-|id=S:appr-request-PAY-2026-001-RELEASE;idempotency_key=S:PAY-2026-001-AWAIT;timeout=S:48H|approval_id=S:appr-request-PAY-2026-001-RELEASE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
-finance|transfer|1|system|1700000000|transfer|PAY-2026-001-XFER|-|amount=M:50000:USD;destination=S:VENDOR-123;idempotency_key=S:PAY-2026-001-XFER|status=S:transferred
-finance|notify|1|system|1700000000|notify|PAY-2026-001-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:PAY-2026-001-NOTIFY;message=S:PAYMENT_SENT;to=S:VENDOR-123|status=S:notified

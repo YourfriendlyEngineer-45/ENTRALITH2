@@ -1,8 +1,0 @@
-finance|request|1|system|1700000000|request_approval|HIRE-RETIRE-APPROVE|-|amount=M:250000:USD;idempotency_key=S:HIRE-RETIRE-APPROVE;requires_role=S:HR_APPROVER;timeout=S:48H|approval_id=S:appr-request-HIRE-RETIRE-APPROVE;id=S:appr-request-HIRE-RETIRE-APPROVE
-finance|await|1|system|1700000000|await_approval|HIRE-RETIRE-AWAIT|-|id=S:appr-request-HIRE-RETIRE-APPROVE;idempotency_key=S:HIRE-RETIRE-AWAIT;timeout=S:48H|approval_id=S:appr-request-HIRE-RETIRE-APPROVE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
-finance|auth|1|system|1700000000|auth|HIRE-RETIRE-AUTH|-|idempotency_key=S:HIRE-RETIRE-AUTH;token=S:TOKEN-123|allowed=B:1;status=S:ALLOWED
-finance|rate_limit|1|system|1700000000|rate_limit|HIRE-RETIRE-RATE|-|idempotency_key=S:HIRE-RETIRE-RATE;key=S:USER-123;limit=I:10;window=S:60S|allowed=B:1;remaining=I:9;status=S:ALLOWED
-finance|call_external|1|system|1700000000|call_external|HIRE-RETIRE-EXT|-|idempotency_key=S:HIRE-RETIRE-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://HR.EXAMPLE.COM/EMPLOYEE|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://HR.EXAMPLE.COM/EMPLOYEE
-finance|transfer|1|system|1700000000|transfer|HIRE-RETIRE-XFER|-|amount=M:250000:USD;destination=S:EMPLOYEE-001;idempotency_key=S:HIRE-RETIRE-XFER|status=S:transferred
-finance|record|1|system|1700000000|record|HIRE-RETIRE-RECORD|-|amount=M:250000:USD;idempotency_key=S:HIRE-RETIRE-RECORD;ledger=S:PAYROLL;period=S:2026-12|status=S:recorded
-finance|notify|1|system|1700000000|notify|HIRE-RETIRE-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:HIRE-RETIRE-NOTIFY;message=S:EMPLOYEE_ONBOARDED;to=S:EMPLOYEE-001|status=S:notified

@@ -1,8 +1,0 @@
-governance|public_endpoint|1|system|1700000000|public_endpoint|TECH-KEY-EP|-|idempotency_key=S:TECH-KEY-EP;method=S:POST;path=S:/V1|method=S:POST;path=S:/V1;status=S:REGISTERED
-governance|request|1|system|1700000000|request_approval|TECH-KEY-APPROVE|-|amount=M:0:USD;idempotency_key=S:TECH-KEY-APPROVE;requires_role=S:GOVERNANCE_APPROVER;timeout=S:24H|approval_id=S:appr-request-TECH-KEY-APPROVE;id=S:appr-request-TECH-KEY-APPROVE
-governance|await|1|system|1700000000|await_approval|TECH-KEY-AWAIT|-|id=S:appr-request-TECH-KEY-APPROVE;idempotency_key=S:TECH-KEY-AWAIT;timeout=S:24H|approval_id=S:appr-request-TECH-KEY-APPROVE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
-governance|auth|1|system|1700000000|auth|TECH-KEY-AUTH|-|idempotency_key=S:TECH-KEY-AUTH;token=S:API-KEY-123|allowed=B:1;status=S:ALLOWED
-governance|rate_limit|1|system|1700000000|rate_limit|TECH-KEY-RATE|-|idempotency_key=S:TECH-KEY-RATE;key=S:API-KEY-123;limit=I:100;window=S:60S|allowed=B:1;remaining=I:99;status=S:ALLOWED
-governance|call_external|1|system|1700000000|call_external|TECH-KEY-EXT|-|idempotency_key=S:TECH-KEY-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://QUOTA.EXAMPLE.COM/CHECK|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://QUOTA.EXAMPLE.COM/CHECK
-governance|record|1|system|1700000000|record|TECH-KEY-RECORD|-|amount=M:0:USD;idempotency_key=S:TECH-KEY-RECORD;ledger=S:API_USAGE;period=S:2026-12|status=S:recorded
-governance|notify|1|system|1700000000|notify|TECH-KEY-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:TECH-KEY-NOTIFY;message=S:QUOTA_OK;to=S:API-OWNER|status=S:notified

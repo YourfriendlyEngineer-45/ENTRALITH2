@@ -1,8 +1,0 @@
-finance|request|1|system|1700000000|request_approval|ENT-001-APPROVE|-|amount=M:50000:USD;idempotency_key=S:ENT-001-APPROVE;requires_role=S:FINANCE_APPROVER;timeout=S:48H|approval_id=S:appr-request-ENT-001-APPROVE;id=S:appr-request-ENT-001-APPROVE
-finance|await|1|system|1700000000|await_approval|ENT-001-AWAIT|-|id=S:appr-request-ENT-001-APPROVE;idempotency_key=S:ENT-001-AWAIT;timeout=S:48H|approval_id=S:appr-request-ENT-001-APPROVE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
-finance|auth|1|system|1700000000|auth|ENT-001-AUTH|-|idempotency_key=S:ENT-001-AUTH;token=S:TOKEN-123|allowed=B:1;status=S:ALLOWED
-finance|rate_limit|1|system|1700000000|rate_limit|ENT-001-RATE|-|idempotency_key=S:ENT-001-RATE;key=S:USER-123;limit=I:10;window=S:60S|allowed=B:1;remaining=I:9;status=S:ALLOWED
-finance|call_external|1|system|1700000000|call_external|ENT-001-EXT|-|idempotency_key=S:ENT-001-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://PAYMENTS.EXAMPLE.COM/CHARGE|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://PAYMENTS.EXAMPLE.COM/CHARGE
-finance|transfer|1|system|1700000000|transfer|ENT-001-XFER|-|amount=M:50000:USD;destination=S:VENDOR-123;idempotency_key=S:ENT-001-XFER|status=S:transferred
-finance|record|1|system|1700000000|record|ENT-001-RECORD|-|amount=M:50000:USD;idempotency_key=S:ENT-001-RECORD;ledger=S:PAYABLES;period=S:2026-12|status=S:recorded
-finance|notify|1|system|1700000000|notify|ENT-001-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:ENT-001-NOTIFY;message=S:PAYMENT_SENT;to=S:VENDOR-123|status=S:notified

@@ -1,2 +1,0 @@
-commercial|public_endpoint|1|system|1700000000|public_endpoint|WEB-001-EP|-|idempotency_key=S:WEB-001-EP;method=S:POST;path=S:/checkout|method=S:POST;path=S:/checkout;status=S:REGISTERED
-commercial|auth|1|system|1700000000|auth|WEB-001-AUTH|-|idempotency_key=S:WEB-001-AUTH;token=S:DENIED-TOKEN|allowed=B:0;status=S:DENIED

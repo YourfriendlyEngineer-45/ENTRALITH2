@@ -1,8 +1,0 @@
-finance|request|1|system|1700000000|request_approval|SUPPORT-RESOLVE-APPROVE|-|amount=M:250000:USD;idempotency_key=S:SUPPORT-RESOLVE-APPROVE;requires_role=S:SUPPORT_APPROVER;timeout=S:48H|approval_id=S:appr-request-SUPPORT-RESOLVE-APPROVE;id=S:appr-request-SUPPORT-RESOLVE-APPROVE
-finance|await|1|system|1700000000|await_approval|SUPPORT-RESOLVE-AWAIT|-|id=S:appr-request-SUPPORT-RESOLVE-APPROVE;idempotency_key=S:SUPPORT-RESOLVE-AWAIT;timeout=S:48H|approval_id=S:appr-request-SUPPORT-RESOLVE-APPROVE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
-finance|auth|1|system|1700000000|auth|SUPPORT-RESOLVE-AUTH|-|idempotency_key=S:SUPPORT-RESOLVE-AUTH;token=S:TOKEN-123|allowed=B:1;status=S:ALLOWED
-finance|rate_limit|1|system|1700000000|rate_limit|SUPPORT-RESOLVE-RATE|-|idempotency_key=S:SUPPORT-RESOLVE-RATE;key=S:USER-123;limit=I:10;window=S:60S|allowed=B:1;remaining=I:9;status=S:ALLOWED
-finance|call_external|1|system|1700000000|call_external|SUPPORT-RESOLVE-EXT|-|idempotency_key=S:SUPPORT-RESOLVE-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://SUPPORT.EXAMPLE.COM/TICKET|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://SUPPORT.EXAMPLE.COM/TICKET
-finance|transfer|1|system|1700000000|transfer|SUPPORT-RESOLVE-XFER|-|amount=M:250000:USD;destination=S:CUSTOMER-321;idempotency_key=S:SUPPORT-RESOLVE-XFER|status=S:transferred
-finance|record|1|system|1700000000|record|SUPPORT-RESOLVE-RECORD|-|amount=M:250000:USD;idempotency_key=S:SUPPORT-RESOLVE-RECORD;ledger=S:SUPPORT;period=S:2026-12|status=S:recorded
-finance|notify|1|system|1700000000|notify|SUPPORT-RESOLVE-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:SUPPORT-RESOLVE-NOTIFY;message=S:TICKET_RESOLVED;to=S:CUSTOMER-321|status=S:notified

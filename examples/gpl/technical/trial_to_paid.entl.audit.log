@@ -1,2 +1,0 @@
-commercial|request|1|system|1700000000|request_approval|TECH-TRIAL-APPROVE|-|amount=M:9900:USD;idempotency_key=S:TECH-TRIAL-APPROVE;requires_role=S:COMMERCIAL_APPROVER;timeout=S:48H|approval_id=S:appr-request-TECH-TRIAL-APPROVE;id=S:appr-request-TECH-TRIAL-APPROVE
-commercial|await|1|system|1700000000|await_approval|TECH-TRIAL-AWAIT|-|id=S:appr-request-TECH-TRIAL-APPROVE;idempotency_key=S:TECH-TRIAL-AWAIT;timeout=S:48H|approval_id=S:appr-request-TECH-TRIAL-APPROVE;approver=S:alice@finance;decision=S:REJECTED;reason=S:amount too high

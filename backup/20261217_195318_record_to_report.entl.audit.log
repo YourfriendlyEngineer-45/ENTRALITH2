@@ -1,8 +1,0 @@
-finance|request|1|system|1700000000|request_approval|RECORD-REPORT-APPROVE|-|amount=M:250000:USD;idempotency_key=S:RECORD-REPORT-APPROVE;requires_role=S:FINANCE_APPROVER;timeout=S:48H|approval_id=S:appr-request-RECORD-REPORT-APPROVE;id=S:appr-request-RECORD-REPORT-APPROVE
-finance|await|1|system|1700000000|await_approval|RECORD-REPORT-AWAIT|-|id=S:appr-request-RECORD-REPORT-APPROVE;idempotency_key=S:RECORD-REPORT-AWAIT;timeout=S:48H|approval_id=S:appr-request-RECORD-REPORT-APPROVE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
-finance|auth|1|system|1700000000|auth|RECORD-REPORT-AUTH|-|idempotency_key=S:RECORD-REPORT-AUTH;token=S:TOKEN-123|allowed=B:1;status=S:ALLOWED
-finance|rate_limit|1|system|1700000000|rate_limit|RECORD-REPORT-RATE|-|idempotency_key=S:RECORD-REPORT-RATE;key=S:USER-123;limit=I:10;window=S:60S|allowed=B:1;remaining=I:9;status=S:ALLOWED
-finance|call_external|1|system|1700000000|call_external|RECORD-REPORT-EXT|-|idempotency_key=S:RECORD-REPORT-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://FINANCE.EXAMPLE.COM/CLOSE|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://FINANCE.EXAMPLE.COM/CLOSE
-finance|transfer|1|system|1700000000|transfer|RECORD-REPORT-XFER|-|amount=M:250000:USD;destination=S:GL-2026;idempotency_key=S:RECORD-REPORT-XFER|status=S:transferred
-finance|record|1|system|1700000000|record|RECORD-REPORT-RECORD|-|amount=M:250000:USD;idempotency_key=S:RECORD-REPORT-RECORD;ledger=S:GENERAL_LEDGER;period=S:2026-12|status=S:recorded
-finance|notify|1|system|1700000000|notify|RECORD-REPORT-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:RECORD-REPORT-NOTIFY;message=S:REPORT_POSTED;to=S:GL-2026|status=S:notified

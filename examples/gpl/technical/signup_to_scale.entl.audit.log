@@ -1,8 +1,0 @@
-customer|public_endpoint|1|system|1700000000|public_endpoint|TECH-SIGNUP-EP|-|idempotency_key=S:TECH-SIGNUP-EP;method=S:POST;path=S:/SIGNUP|method=S:POST;path=S:/SIGNUP;status=S:REGISTERED
-customer|request|1|system|1700000000|request_approval|TECH-SIGNUP-APPROVE|-|amount=M:0:USD;idempotency_key=S:TECH-SIGNUP-APPROVE;requires_role=S:CUSTOMER_APPROVER;timeout=S:24H|approval_id=S:appr-request-TECH-SIGNUP-APPROVE;id=S:appr-request-TECH-SIGNUP-APPROVE
-customer|await|1|system|1700000000|await_approval|TECH-SIGNUP-AWAIT|-|id=S:appr-request-TECH-SIGNUP-APPROVE;idempotency_key=S:TECH-SIGNUP-AWAIT;timeout=S:24H|approval_id=S:appr-request-TECH-SIGNUP-APPROVE;approver=S:alice@finance;decision=S:APPROVED;reason=S:approved
-customer|auth|1|system|1700000000|auth|TECH-SIGNUP-AUTH|-|idempotency_key=S:TECH-SIGNUP-AUTH;token=S:TOKEN-SIGNUP|allowed=B:1;status=S:ALLOWED
-customer|rate_limit|1|system|1700000000|rate_limit|TECH-SIGNUP-RATE|-|idempotency_key=S:TECH-SIGNUP-RATE;key=S:SIGNUP-IP;limit=I:5;window=S:60S|allowed=B:1;remaining=I:4;status=S:ALLOWED
-customer|call_external|1|system|1700000000|call_external|TECH-SIGNUP-EXT|-|idempotency_key=S:TECH-SIGNUP-EXT;method=S:POST;timeout=S:5S;url=S:HTTPS\://PROVISION.EXAMPLE.COM/TENANT|body=S:OK;code=I:200;method=S:POST;status=S:OK;url=S:HTTPS\://PROVISION.EXAMPLE.COM/TENANT
-customer|record|1|system|1700000000|record|TECH-SIGNUP-RECORD|-|amount=M:0:USD;idempotency_key=S:TECH-SIGNUP-RECORD;ledger=S:CUSTOMERS;period=S:2026-12|status=S:recorded
-customer|notify|1|system|1700000000|notify|TECH-SIGNUP-NOTIFY|-|channel=S:EMAIL;idempotency_key=S:TECH-SIGNUP-NOTIFY;message=S:WELCOME;to=S:NEW-CUSTOMER|status=S:notified
